@@ -1,1 +1,1 @@
-merge_target=original
+merge_target=main_version
