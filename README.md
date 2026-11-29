@@ -56,7 +56,7 @@ bash run_all.sh
 
 ## 5. Docker 이미지 이름
 
-'aia1004/oss_alt:final'
+`aia1004/oss_alt:final`
 
 ## 6. 적용 라이선스
 
