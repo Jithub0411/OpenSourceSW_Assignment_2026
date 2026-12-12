@@ -629,6 +629,116 @@ lrwxrwxrwx 1 rog_strix rog_strix 15 Nov 15 16:28 top_ip -> results/a03.txt
 
 ## 2. Part B VIM 편집: 사용한 VIM 명령과 순서
 
+### 1. 원본 파일 복사 및 VIM 실행
+
+```bash
+cp data/config.txt results/config_edited.txt
+vim results/config_edited.txt
+```
+
+- `cp`: 원본 config.txt 파일을 results/config_edited.txt로 복사
+- `vim`: 복사한 파일을 VIM 편집기로 실행
+
+**명령어를 사용한 이유**
+
+원본 data/config.txt 파일을 수정하지 않기 위해 `cp` 명령어로 results 폴더에 복사했습니다.
+
+이후 `vim` 명령어를 사용하여 복사한 파일을 열고 편집 작업을 진행했습니다.
+
+편집 과정은 `asciinema`로 녹화하여 recordings/vim.cast 파일에 저장했습니다.
+
+### 2. localhost 문자열 전체 변경
+
+```vim
+:%s/localhost/srv4.chosun.local/g
+```
+
+- `:%s`: 파일 전체를 대상으로 문자열을 치환
+- `localhost`: 변경할 기존 문자열
+- `srv4.chosun.local`: 새롭게 변경할 문자열
+- `g`: 한 줄에 동일한 문자열이 여러 번 나타나더라도 모두 변경
+
+**명령어를 사용한 이유**
+
+설정 파일 전체에서 localhost 문자열을 srv4.chosun.local로 변경하기 위해 `:%s` 명령어를 사용했습니다.
+
+이때 `g` 옵션을 추가하여 파일에 있는 localhost 문자열이 모두 변경되도록 했습니다.
+
+### 3. 원본 기준 41~50번째 줄에 주석 추가
+
+```vim
+:set number
+:41
+V
+9j
+:'<,'>norm i#
+```
+
+- `:set number`: 파일의 줄 번호를 표시
+- `:41`: 41번째 줄로 이동
+- `V`: 줄 단위 비주얼 모드로 전환
+- `9j`: 현재 줄에서 아래로 9줄 이동하여 총 10줄 선택
+- `:'<,'>norm i#`: 선택한 각 줄의 맨 앞에 #을 추가
+
+**명령어를 사용한 이유**
+
+과제에서 지정한 원본 파일의 41번째 줄부터 50번째 줄까지 주석을 추가하기 위해 먼저 `:set number`로 줄 번호를 표시했습니다.
+
+이후 `:41`로 41번째 줄에 이동하고, `V`를 사용하여 줄 단위 비주얼 모드로 전환했습니다.
+
+`9j`를 입력하여 41번째 줄부터 50번째 줄까지 총 10줄을 선택한 후, `:'<,'>norm i#` 명령어를 사용하여 선택한 각 줄의 맨 앞에 공백 없이 #을 추가했습니다.
+
+### 4. DEPRECATED가 포함된 줄 삭제
+
+```vim
+/DEPRECATED
+dd
+n
+```
+
+- `/DEPRECATED`: DEPRECATED 문자열이 포함된 줄을 검색
+- `dd`: 현재 커서가 위치한 줄을 삭제
+- `n`: 다음 검색 결과로 이동
+
+**명령어를 사용한 이유**
+
+설정 파일에서 DEPRECATED 문자열이 포함된 줄을 모두 삭제하기 위해 `/DEPRECATED` 명령어로 해당 문자열을 검색했습니다.
+
+검색된 줄에서 `dd`를 사용하여 줄 전체를 삭제하고, `n`으로 다음 검색 결과를 찾아 같은 작업을 반복했습니다.
+
+이 과정을 통해 DEPRECATED가 포함된 줄 6개를 삭제했습니다.
+
+### 5. 편집 내용 저장 및 종료
+
+```vim
+:wq
+```
+
+- `:w`: 변경한 내용을 파일에 저장
+- `:q`: VIM 편집기를 종료
+- `:wq`: 변경한 내용을 저장한 후 VIM 종료
+
+**명령어를 사용한 이유**
+
+모든 편집 작업을 완료한 후 `:wq` 명령어를 사용하여 수정된 내용을 results/config_edited.txt에 저장하고 VIM을 종료했습니다.
+
+### 6. 실행 결과
+
+- 원본 파일: `data/config.txt`
+- 수정된 파일: `results/config_edited.txt`
+- 녹화 파일: `recordings/vim.cast`
+- `localhost` 문자열 전체를 `srv4.chosun.local`로 변경
+- 원본 기준 41~50번째 줄에 `#` 추가
+- `DEPRECATED`가 포함된 줄 6개 삭제
+- 원본 200줄에서 최종 194줄로 변경
+
+**작업 순서**
+
+문자열 전체 변경 → 41~50번째 줄 주석 추가 → DEPRECATED 줄 삭제 → 저장 및 종료
+
+줄을 먼저 삭제하면 원본 기준 41~50번째 줄의 위치가 달라질 수 있으므로, 과제에서 지정한 순서대로 편집을 진행했습니다.
+
+
 ## 3. Part C Docker 이미지: 이미지 이름과 만든 과정
 
 ## 4. Git 기록: 브랜치 구성, fast-forward 3-way 병합 커밋, cndeh
