@@ -741,6 +741,171 @@ n
 
 ## 3. Part C Docker 이미지: 이미지 이름과 만든 과정
 
+### 1. Docker 작업 과정 녹화 시작
+
+```bash
+asciinema rec --stdin recordings/docker.cast
+```
+
+- `asciinema rec`: 터미널에서 수행하는 작업 과정을 녹화
+- `--stdin`: 명령어 입력 내용까지 함께 기록
+- `recordings/docker.cast`: 녹화 내용을 저장할 파일
+
+**명령어를 사용한 이유**
+
+Docker 컨테이너 실행부터 이미지 생성 및 업로드까지의 작업 과정을 기록하기 위해 `asciinema`를 사용했습니다.
+
+`--stdin` 옵션을 추가하여 터미널에 입력하는 명령어도 함께 기록하고, 녹화 결과를 recordings/docker.cast 파일에 저장했습니다.
+
+### 2. Ubuntu 컨테이너 실행
+
+```bash
+docker run -it ubuntu:24.04 bash
+```
+
+- `docker run`: Docker 이미지를 이용하여 새로운 컨테이너를 생성하고 실행
+- `-i`: 사용자의 입력을 받을 수 있도록 설정
+- `-t`: 터미널을 할당하여 상호작용할 수 있도록 설정
+- `ubuntu:24.04`: 컨테이너 생성에 사용할 Ubuntu 24.04 이미지
+- `bash`: 컨테이너 내부에서 Bash 셸 실행
+
+**명령어를 사용한 이유**
+
+Ubuntu 24.04 환경에서 GitHub 저장소를 실행하기 위해 `docker run` 명령어로 새로운 컨테이너를 생성했습니다.
+
+이때 `-it` 옵션을 사용하여 컨테이너 내부에서 직접 명령어를 입력하고 실행할 수 있도록 했습니다.
+
+### 3. 컨테이너 내부 패키지 설치
+
+```bash
+apt update
+apt install -y git tree
+```
+
+- `apt update`: Ubuntu의 패키지 목록을 업데이트
+- `apt install`: 필요한 패키지를 설치
+- `-y`: 설치 과정에서 나타나는 확인 질문에 자동으로 동의
+- `git`: GitHub 저장소를 복제하기 위해 설치
+- `tree`: 디렉터리와 파일 구조를 확인하기 위해 설치
+
+**명령어를 사용한 이유**
+
+컨테이너 내부에서 GitHub 저장소를 복제하고 실행 결과를 확인하기 위해 필요한 패키지를 설치했습니다.
+
+먼저 `apt update`로 패키지 목록을 업데이트한 후, `apt install -y git tree`를 사용하여 git과 tree를 설치했습니다.
+
+### 4. GitHub 저장소 복제 및 스크립트 실행
+
+```bash
+git clone https://github.com/Jithub0411/OpenSourceSW_Assignment_2026.git
+
+cd OpenSourceSW_Assignment_2026
+
+bash run_all.sh
+
+tree results
+```
+
+- `git clone`: GitHub에 업로드한 본인의 저장소를 컨테이너 내부로 복제
+- `cd`: 복제한 저장소 디렉터리로 이동
+- `bash run_all.sh`: Part A에서 작성한 A01부터 A14까지의 스크립트를 실행
+- `tree results`: results 디렉터리의 파일 및 디렉터리 구조를 출력
+
+**명령어를 사용한 이유**
+
+`git clone`을 사용하여 본인의 GitHub 저장소를 컨테이너 내부에 복제했습니다.
+
+이후 `cd`로 저장소 디렉터리에 이동하고, `bash run_all.sh`를 실행하여 Part A의 A01부터 A14까지 작성한 스크립트를 실행했습니다.
+
+마지막으로 `tree results`를 사용하여 실행 결과 파일들이 정상적으로 생성되었는지 확인했습니다.
+
+### 5. 컨테이너 종료 및 이름 확인
+
+```bash
+exit
+
+docker ps -a
+```
+
+- `exit`: 컨테이너 내부의 Bash 셸을 종료
+- `docker ps`: Docker 컨테이너 목록을 출력
+- `-a`: 실행 중인 컨테이너뿐 아니라 종료된 컨테이너도 함께 출력
+
+**명령어를 사용한 이유**
+
+컨테이너 내부에서 필요한 작업을 모두 마친 후 `exit`를 사용하여 종료했습니다.
+
+이후 `docker ps -a`를 사용하여 생성했던 컨테이너의 이름을 확인했습니다.
+
+확인된 컨테이너 이름은 `optimistic_goodall`이며, 기반 이미지는 `ubuntu:24.04`입니다.
+
+### 6. Docker 이미지 생성
+
+```bash
+docker commit optimistic_goodall aia1004/oss_alt:final
+```
+
+- `docker commit`: 컨테이너의 파일 시스템 변경 내용을 새로운 Docker 이미지로 생성
+- `optimistic_goodall`: Ubuntu 24.04를 기반으로 생성한 컨테이너 이름
+- `aia1004`: Docker Hub 계정 이름
+- `oss_alt`: 생성할 Docker 이미지 이름
+- `final`: 이미지의 태그
+
+**명령어를 사용한 이유**
+
+GitHub 저장소를 복제하고 스크립트 실행을 완료한 컨테이너의 환경을 이미지로 저장하기 위해 `docker commit`을 사용했습니다.
+
+이때 컨테이너 이름인 `optimistic_goodall`을 지정하고, 생성할 이미지의 이름을 `aia1004/oss_alt:final`로 설정했습니다.
+
+Dockerfile을 작성하는 대신, 실제 작업한 컨테이너를 이미지로 만드는 `docker commit` 방식을 사용했습니다.
+
+### 7. Docker Hub에 이미지 업로드
+
+```bash
+docker push aia1004/oss_alt:final
+```
+
+- `docker push`: 로컬에서 생성한 Docker 이미지를 Docker Hub에 업로드
+- `aia1004/oss_alt:final`: 업로드할 이미지의 이름과 태그
+
+**명령어를 사용한 이유**
+
+생성한 Docker 이미지를 다른 환경에서도 사용할 수 있도록 Docker Hub에 업로드했습니다.
+
+`docker push`를 사용하여 `aia1004/oss_alt:final` 이미지를 업로드하고, Docker Hub에서 이미지가 정상적으로 등록된 것을 확인했습니다.
+
+### 8. 녹화 종료
+
+```bash
+exit
+```
+
+- `exit`: asciinema 녹화를 종료
+
+**명령어를 사용한 이유**
+
+Docker 이미지 생성 및 업로드까지의 모든 작업을 마친 후 녹화를 종료했습니다.
+
+전체 작업 과정은 `recordings/docker.cast` 파일에 저장했습니다.
+
+### 9. 실행 결과
+
+- **기반 이미지:** `ubuntu:24.04`
+- **컨테이너 이름:** `optimistic_goodall`
+- **컨테이너 ID:** `ef19d7cd423c`
+- **Docker Hub 계정:** `aia1004`
+- **Docker 이미지:** `aia1004/oss_alt:final`
+- **녹화 파일:** `recordings/docker.cast`
+- **GitHub 저장소:** https://github.com/Jithub0411/OpenSourceSW_Assignment_2026
+- **Docker Hub:** https://hub.docker.com/r/aia1004/oss_alt
+
+컨테이너 내부에서 GitHub 저장소를 복제하고 `bash run_all.sh`를 실행한 후, `tree results`로 실행 결과를 확인했습니다.
+
+이후 `docker commit`으로 컨테이너를 이미지로 생성하고, `docker push`를 통해 Docker Hub에 업로드했습니다.
+
+최종 이미지 이름은 `aia1004/oss_alt:final`이며, README.md에도 해당 이미지 이름을 추가했습니다.
+
+
 ## 4. Git 기록: 브랜치 구성, fast-forward 3-way 병합 커밋, cndeh
 
 ## 5. 라이센스 선택 근거
