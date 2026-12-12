@@ -906,8 +906,669 @@ Docker 이미지 생성 및 업로드까지의 모든 작업을 마친 후 녹�
 최종 이미지 이름은 `aia1004/oss_alt:final`이며, README.md에도 해당 이미지 이름을 추가했습니다.
 
 
-## 4. Git 기록: 브랜치 구성, fast-forward 3-way 병합 커밋, cndeh
+## 4. Git 기록: 브랜치 구성, fast-forward 3-way 병합 커밋, 충돌 해결 병합 커밋 해시, revert 커밋 해시
+
+### 1. 브랜치 구성 및 Git 기록 확인
+
+#### 사용한 명령어
+
+```bash
+git branch -a
+git log --oneline --branches --graph
+git rev-list --count main
+```
+
+- `git branch -a`: 로컬 및 원격 브랜치 목록을 확인
+- `git log --oneline`: 커밋 해시와 메시지를 한 줄로 출력
+- `--branches`: 브랜치들의 커밋 이력을 확인
+- `--graph`: 브랜치의 분기 및 병합 과정을 그래프로 표시
+- `git rev-list --count main`: main 브랜치에 포함된 전체 커밋 수를 계산
+
+#### 브랜치 구성
+
+| 브랜치 | 주요 작업 |
+|---|---|
+| `main` | 최종 결과를 관리하는 기본 브랜치 |
+| `part-M2` | A05~A10 스크립트 작성 |
+| `part-M3` | A11~A14 및 VIM 편집 작업 |
+| `part-M4` | Docker 이미지 생성 및 Git 병합, revert 작업 |
+| `part-D-conflict` | 3-way 병합 충돌 실습 |
+
+#### 브랜치 구성 이유
+
+각 마일스톤에서 수행한 작업을 구분하기 위해 별도의 브랜치를 생성했습니다.
+
+main 브랜치를 제외하고 총 4개의 작업 브랜치를 생성했으며, 각 브랜치에서 수행한 작업을 커밋으로 기록했습니다.
+
+### 2. Fast-forward 병합
+
+#### 사용한 명령어
+
+```bash
+git switch main
+git pull --ff-only origin main
+git merge --ff-only part-M4
+git push origin main
+```
+
+- `git switch main`: 현재 브랜치를 main으로 변경
+- `git pull --ff-only origin main`: 원격 main의 최신 내용을 fast-forward 방식으로 반영
+- `git merge --ff-only part-M4`: part-M4 브랜치를 main에 fast-forward 방식으로 병합
+- `git push origin main`: 병합한 내용을 GitHub에 업로드
+
+#### 명령어를 사용한 이유
+
+M2와 M3 작업을 완료한 후 main 브랜치에 fast-forward 병합을 수행했습니다.
+
+M4 작업을 마친 후에도 `git merge --ff-only part-M4`를 사용하여 작업 내용을 main 브랜치에 병합했습니다.
+
+Fast-forward 병합은 두 브랜치의 이력이 분기되지 않은 경우 별도의 병합 커밋을 생성하지 않고, main 브랜치가 가리키는 커밋 위치를 이동시키는 방식입니다.
+
+M4의 fast-forward 병합 결과, main 브랜치가 `260e32a` 커밋까지 이동한 것을 확인했습니다.
+
+### 3. 3-way 병합을 위한 브랜치 작업
+
+#### 작업 파일
+
+`merge_practice.txt`
+
+3-way 병합 충돌을 발생시키기 위해 part-M4와 part-D-conflict 브랜치에서 같은 파일의 같은 줄을 서로 다르게 수정했습니다.
+
+**part-M4 브랜치의 내용**
+
+```text
+merge_target=main_version
+```
+
+**part-D-conflict 브랜치의 내용**
+
+```text
+merge_target=branch_version
+```
+
+#### 주요 커밋
+
+- `c315de7`: merge_practice.txt 파일 생성
+- `bea13f1`: part-D-conflict 브랜치에서 branch_version으로 수정
+- `a220567`: part-M4 브랜치에서 main_version으로 수정
+
+#### 작업한 이유
+
+두 브랜치에서 같은 파일의 같은 줄을 다르게 수정하여 Git이 자동으로 병합할 수 없는 상황을 만들었습니다.
+
+이후 3-way 병합을 수행하고, 발생한 충돌을 VIM으로 직접 해결하는 과정을 실습했습니다.
+
+### 4. 3-way 병합 충돌 발생 및 VIM으로 해결
+
+#### 녹화 시작
+
+```bash
+asciinema rec --stdin --cols 100 --rows 30 recordings/conflict.cast
+```
+
+- `asciinema rec`: 터미널에서 수행하는 작업을 녹화
+- `--stdin`: 입력한 명령어까지 함께 기록
+- `--cols 100`: 녹화 화면의 가로 크기를 100열로 설정
+- `--rows 30`: 녹화 화면의 세로 크기를 30행으로 설정
+- `recordings/conflict.cast`: 충돌 해결 과정을 저장할 녹화 파일
+
+#### 병합 명령어
+
+```bash
+git merge part-D-conflict
+git status
+cat merge_practice.txt
+```
+
+- `git merge part-D-conflict`: part-D-conflict 브랜치를 현재 part-M4 브랜치에 병합
+- `git status`: 충돌이 발생한 파일과 현재 Git 상태를 확인
+- `cat merge_practice.txt`: 충돌이 발생한 파일의 내용을 출력
+
+#### 발생한 충돌 메시지
+
+```text
+Auto-merging merge_practice.txt
+CONFLICT (content): Merge conflict in merge_practice.txt
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+#### 충돌이 발생한 파일 내용
+
+```text
+<<<<<<< HEAD
+merge_target=main_version
+=======
+merge_target=branch_version
+>>>>>>> part-D-conflict
+```
+
+- `<<<<<<< HEAD`: 현재 브랜치의 변경 내용
+- `=======`: 두 브랜치의 변경 내용을 구분
+- `>>>>>>> part-D-conflict`: 병합하려는 브랜치의 변경 내용
+
+#### VIM으로 충돌 해결
+
+```bash
+vim -Nu NONE merge_practice.txt
+```
+
+- `vim`: 충돌이 발생한 파일을 VIM 편집기로 실행
+- `-Nu NONE`: 사용자 VIM 설정을 불러오지 않고 실행
+
+VIM을 사용하여 충돌 마커와 사용하지 않을 내용을 삭제한 후, 다음 내용만 남기도록 수정했습니다.
+
+```text
+merge_target=main_version
+```
+
+수정을 완료한 후 `:wq` 명령어를 사용하여 저장하고 VIM을 종료했습니다.
+
+#### 충돌 해결 후 커밋
+
+```bash
+git add merge_practice.txt
+git commit -m "feat: Part D 3-way 병합 충돌 해결"
+git log --oneline --branches --graph
+```
+
+- `git add`: 충돌 해결이 완료된 파일을 스테이징
+- `git commit`: 충돌 해결 내용을 병합 커밋으로 기록
+- `git log --oneline --branches --graph`: 병합 결과를 그래프로 확인
+
+#### 3-way 병합 및 충돌 해결 커밋 해시
+
+```text
+f059be6
+```
+
+`f059be6`은 두 개의 부모 커밋을 가지는 3-way 병합 커밋으로, VIM에서 충돌을 해결한 내용이 포함되어 있습니다.
+
+전체 충돌 해결 과정은 `recordings/conflict.cast` 파일에 저장했습니다.
+
+### 5. Git revert 작업
+
+#### 사용한 명령어
+
+```bash
+printf '%s\n' 'revert practice' > revert-practice.txt
+
+git add revert-practice.txt
+
+git commit -m "feat: Part D revert 실습 파일 추가"
+
+git revert --no-edit HEAD
+```
+
+- `printf`: revert 실습 파일에 문자열을 작성
+- `> revert-practice.txt`: 출력한 문자열을 파일에 저장
+- `git add`: 생성한 파일을 스테이징
+- `git commit`: 파일 추가 내용을 커밋으로 기록
+- `git revert`: 기존 커밋의 변경 사항을 취소하는 새로운 커밋을 생성
+- `--no-edit`: 자동 생성된 revert 커밋 메시지를 그대로 사용
+- `HEAD`: 현재 브랜치의 가장 최근 커밋
+
+#### 명령어를 사용한 이유
+
+Git의 revert 기능을 확인하기 위해 revert-practice.txt 파일을 생성하고 커밋했습니다.
+
+이후 `git revert --no-edit HEAD`를 실행하여 직전에 생성한 커밋의 변경 사항을 되돌렸습니다.
+
+`git revert`는 기존 커밋을 삭제하는 것이 아니라 변경 사항을 취소하는 새로운 커밋을 생성하므로 이전 작업 이력을 유지할 수 있습니다.
+
+#### Revert 관련 커밋
+
+- 파일 추가 커밋: `1695b1c`
+- Revert 커밋: `260e32a`
+
+#### 자동 생성된 Revert 커밋 메시지
+
+```text
+Revert "feat: Part D revert 실습 파일 추가"
+```
+
+revert 이후 실습 파일은 제거되었지만, 파일 추가 커밋과 revert 커밋은 Git 기록에 모두 남아 있습니다.
+
+### 6. 최종 Git 기록 확인
+
+#### 사용한 명령어
+
+```bash
+git switch main
+git status
+git rev-list --count main
+git log -3 --oneline
+```
+
+- `git switch main`: 기본 브랜치인 main으로 이동
+- `git status`: 현재 작업 상태를 확인
+- `git rev-list --count main`: main 브랜치의 전체 커밋 수를 확인
+- `git log -3 --oneline`: 최근 커밋 3개를 확인
+
+#### 주요 커밋
+
+| 구분 | 커밋 해시 |
+|---|---|
+| 3-way 병합 및 VIM 충돌 해결 | `f059be6` |
+| Revert 실습 파일 추가 | `1695b1c` |
+| Revert 실행 | `260e32a` |
+| README 수정 | `3e17f4c` |
+
+#### 확인 결과
+
+- M4 작업 및 README 수정 완료 후 main 브랜치의 커밋 수: 33개
+- 이후 REPORT.md 작성 및 수정 과정에서 추가 커밋 수행
+- 최종 저장소의 커밋 수 30개 이상 조건 충족
+- 생성한 작업 브랜치: 4개
+- Fast-forward 병합 수행 완료
+- 3-way 병합 및 VIM 충돌 해결 완료
+- 3-way 병합 커밋 해시: `f059be6`
+- Revert 커밋 해시: `260e32a`
+- 충돌 해결 과정은 `recordings/conflict.cast`에 저장
+- `git push --force`를 사용하지 않고 작업 완료
 
 ## 5. 라이센스 선택 근거
 
+### 1. 라이선스 비교
+
+| 라이선스 | 코드 공개 의무 | 동일 라이선스 적용 | 상업적 이용 |
+|---|---|---|---|
+| GPL | 있음 | 필요 | 가능 |
+| BSD | 없음 | 필요 없음 | 가능 |
+| MIT | 없음 | 필요 없음 | 가능 |
+| Apache | 없음 | 필요 없음 | 가능 |
+
+### 2. MIT 라이선스를 선택한 이유
+
+이번 대체과제는 리눅스 셸 스크립트 작성과 Git, Docker 실습 과정을 GitHub 저장소에 기록하고 제출하는 것이 주요 목적입니다.
+
+라이선스를 선택할 때 가장 중요하게 고려한 기준은 코드 공개 의무와 동일 라이선스 적용 여부였습니다.
+
+GPL은 해당 라이선스가 적용되는 프로그램을 수정하거나 결합하여 배포할 경우 소스코드 제공과 동일 라이선스 유지 의무가 발생할 수 있습니다. 하지만 이번 프로젝트는 A01~A14의 셸 스크립트와 개인 실습 기록을 중심으로 구성되어 있어, 수정된 프로그램의 소스코드 공개나 동일 라이선스 적용까지 강제할 필요는 없다고 판단했습니다.
+
+BSD와 Apache 역시 코드 공개 및 동일 라이선스 적용 의무가 없다는 점에서는 MIT와 비슷합니다. 다만 BSD 3-Clause는 원저작자의 이름을 허락 없이 제품 홍보에 사용하는 것을 금지하며, Apache 2.0은 수정한 파일의 변경 사실 표시와 특허 사용 권한에 관한 규정을 포함하고 있습니다.
+
+반면 MIT는 기존 저작권 표시와 라이선스 고지를 유지하는 등 비교적 간단한 조건으로 적용할 수 있다는 차이가 있습니다.
+
+또한 네 가지 라이선스 모두 상업적 이용을 허용하지만, 이번 프로젝트는 상업적 활용이 아닌 과제 수행과 학습 과정의 기록이 목적이므로 상업적 이용 여부는 주요 선택 기준으로 고려하지 않았습니다.
+
+따라서 **코드 공개 및 동일 라이선스 적용을 강제하지 않고, 라이선스 조건도 비교적 간단하다는 점**을 고려하여 MIT 라이선스를 선택했습니다.
+
+
 ## 6. 막힌 문제와 해결: 3건 이상, 오류 메시지 원문과 해결 방법
+
+### 1. git add 후 파일을 다시 수정하는 방법
+
+#### 발생한 문제
+
+A10 스크립트와 결과 파일을 `git add`로 추가한 후, 파일을 다시 수정하려고 했습니다.
+
+#### 사용한 명령어
+
+```bash
+git restore --staged scripts/a10.sh results/a10.txt
+```
+
+- `git restore --staged`: 파일을 스테이징 영역에서 제외
+- 스테이징을 취소해도 실제 파일의 내용은 삭제되지 않음
+
+#### 해결 방법 및 결과
+
+`git restore --staged`를 사용하여 스테이징을 취소했습니다.
+
+이후 파일을 수정하고 다시 `git add`를 실행하여 변경 내용을 추가했습니다.
+
+파일은 스테이징된 상태에서도 수정할 수 있지만, 수정한 내용을 커밋에 포함하려면 다시 `git add`해야 한다는 점을 이해했습니다.
+
+### 2. Fast-forward 병합 여부를 확인하는 방법
+
+#### 막혔던 부분
+
+M2 작업을 main 브랜치에 병합한 후, 실제로 Fast-forward 방식으로 병합되었는지 확인하는 방법을 몰랐습니다.
+
+#### 사용한 명령어
+
+```bash
+git switch main
+git merge --ff-only part-m2
+```
+
+- `git switch main`: main 브랜치로 이동
+- `git merge --ff-only`: Fast-forward 방식으로만 병합하도록 지정
+
+#### 당시 확인한 출력
+
+```text
+Updating 232281d..2e864e5
+Fast-forward
+```
+
+#### 해결 방법 및 결과
+
+병합 과정에서 출력된 `Fast-forward` 메시지와 Git 커밋 이력을 확인했습니다.
+
+Fast-forward 병합은 별도의 병합 커밋을 생성하지 않고, main 브랜치가 가리키는 커밋 위치를 앞으로 이동시키는 방식이라는 것을 이해했습니다.
+
+### 3. part-m2와 part-M2 브랜치가 함께 표시되는 문제
+
+#### 발생한 문제
+
+기존 브랜치 이름을 `part-m2`에서 `part-M2`로 변경했지만, GitHub에 두 브랜치가 함께 표시되었습니다.
+
+#### 확인 명령어
+
+```bash
+git branch -a
+```
+
+- `git branch -a`: 로컬 및 원격 브랜치의 목록을 확인
+
+#### 원인 및 해결 방법
+
+Git은 브랜치 이름의 대소문자를 구분하기 때문에 `part-m2`와 `part-M2`를 서로 다른 브랜치 이름으로 인식한다는 것을 알게 되었습니다.
+
+또한 새로운 이름의 브랜치를 GitHub에 Push하더라도 기존 원격 브랜치가 자동으로 삭제되는 것은 아니라는 점을 확인했습니다.
+
+브랜치 이름 변경과 원격 브랜치 삭제는 별도의 작업이라는 것을 이해했습니다.
+
+### 4. GitHub Push 인증 문제
+
+#### 발생한 문제
+
+GitHub에 작업 내용을 Push하는 과정에서 인증 관련 오류가 발생했습니다.
+
+#### 당시 확인한 오류 문구
+
+```text
+Invalid username or token
+```
+
+#### 원인 및 해결 과정
+
+push를 할 때 username 부분은 괜찮았으나, token 입력부분에서 계속해서 오류가 발생
+
+GitHub에 Push할 때 필요한 인증이 정상적으로 완료되지 않아 발생한 문제였습니다.
+
+token을 입력할 때는 입력창에 값이 보이지 않아 새로 token을 발급받아 해결했습니다.
+
+### 5. data/license.csv 파일을 찾을 수 없는 문제
+
+#### 발생한 문제
+
+과제 데이터 파일을 확인하는 과정에서 파일 이름을 잘못 입력하여 파일을 찾을 수 없었습니다.
+
+#### 오류가 발생한 명령어
+
+```bash
+ls -l data/license.csv data/config.txt
+```
+
+#### 오류 메시지 핵심 부분
+
+```text
+cannot access 'data/license.csv': No such file or directory
+```
+
+#### 원인
+
+실제 파일 이름은 `license.csv`가 아니라 `licenses.csv`였기 때문에 오류가 발생했습니다.
+
+#### 해결 명령어
+
+```bash
+ls -l data/licenses.csv data/config.txt
+```
+
+#### 해결 결과
+
+파일 이름에 `s`가 포함된 것을 확인한 후 올바른 경로로 수정했습니다.
+
+수정한 명령어를 실행하여 파일 정보가 정상적으로 출력되는 것을 확인했습니다.
+
+### 6. chmod 750의 숫자 개념 이해
+
+#### 막혔던 부분
+
+A13에서 사용한 `chmod 750`의 숫자가 실제 파일 권한과 어떻게 연결되는지 이해하는 데 어려움이 있었습니다.
+
+#### 사용한 명령어
+
+```bash
+chmod 750 scripts/*.sh
+```
+
+#### 해결 방법
+
+리눅스 파일 권한의 숫자는 다음과 같이 구성됩니다.
+
+- `4`: 읽기(r)
+- `2`: 쓰기(w)
+- `1`: 실행(x)
+
+따라서 750은 다음과 같습니다.
+
+- `7 (4+2+1)`: 소유자에게 읽기, 쓰기, 실행 권한 부여
+- `5 (4+1)`: 그룹에 읽기, 실행 권한 부여
+- `0`: 기타 사용자에게 권한을 부여하지 않음
+
+#### 확인 결과
+
+```text
+-rwxr-x---
+```
+
+`chmod 750`을 적용한 후 `ls -l`에서 권한이 위와 같이 표시되는 것을 확인했습니다.
+
+### 7. A14를 두 번 실행했을 때 File exists 오류 발생
+
+#### 발생한 문제
+
+A14에서 심볼릭 링크를 생성한 후 같은 스크립트를 다시 실행했을 때 오류가 발생했습니다.
+
+#### 기존 명령어
+
+```bash
+ln -s results/a03.txt top_ip
+```
+
+#### 오류 메시지
+
+```text
+ln: failed to create symbolic link 'top_ip': File exists
+```
+
+#### 원인
+
+첫 번째 실행에서 `top_ip` 심볼릭 링크가 이미 생성되었기 때문에 두 번째 실행에서 같은 이름의 링크를 다시 생성할 수 없었습니다.
+
+#### 수정한 명령어
+
+```bash
+ln -sfn results/a03.txt top_ip
+```
+
+- `-s`: 심볼릭 링크 생성
+- `-f`: 기존 파일이나 링크가 있으면 교체
+- `-n`: 디렉터리를 가리키는 심볼릭 링크를 디렉터리 자체로 처리
+
+#### 해결 방법 및 결과
+
+기존 `ln -s` 명령어를 `ln -sfn`으로 수정했습니다.
+
+이후 `bash scripts/a14.sh`를 연속 두 번 실행했으며, 두 번 모두 오류가 발생하지 않았습니다.
+
+`ls -l top_ip`를 통해 심볼릭 링크가 `results/a03.txt`를 정상적으로 가리키는 것도 확인했습니다.
+
+### 8. VIM에서 Pattern not found 메시지가 나타난 문제
+
+#### 발생한 문제
+
+Part B에서 `DEPRECATED`가 포함된 줄을 삭제하기 위해 검색과 삭제를 반복하던 중 `Pattern not found` 메시지가 표시되었습니다.
+
+#### 사용한 VIM 명령어
+
+```vim
+/DEPRECATED
+dd
+n
+```
+
+- `/DEPRECATED`: 해당 문자열 검색
+- `dd`: 현재 줄 삭제
+- `n`: 다음 검색 결과로 이동
+
+#### 표시된 메시지
+
+```text
+Pattern not found
+```
+
+#### 원인 및 해결 방법
+
+삭제 작업을 진행하는 과정에서 검색하려는 문자열을 찾지 못해 해당 메시지가 표시되었습니다.
+
+검색할 문자열이 모두 삭제된 것인지, 다른 줄을 실수로 삭제한 것은 아닌지 확인하기 위해 편집 결과를 다시 검증했습니다.
+
+#### 검증 결과
+
+- 최종 파일 줄 수: 194줄
+- `DEPRECATED`가 포함된 줄: 0개
+- `localhost` 문자열: 0개
+- `srv4.chosun.local` 문자열: 22개
+- 원본 41~50번째 줄에 주석 처리 완료
+
+최종적으로 파일이 과제의 편집 조건을 만족하는 것을 확인하여 추가 수정 없이 작업을 마쳤습니다.
+
+### 9. WSL에서 Docker 명령어가 인식되지 않는 문제
+
+#### 발생한 문제
+
+Ubuntu WSL 환경에서 Docker 명령어를 실행하려고 했으나, Docker 명령어를 찾을 수 없다는 메시지가 나타났습니다.
+
+#### 오류 메시지
+
+```text
+The command 'docker' could not be found in this WSL 2 distro.
+We recommend to activate the WSL integration in Docker Desktop settings.
+```
+
+#### 원인 및 해결 방법
+
+명령어 입력 오류이거나 docker나 Ubuntu WSL 설정 문제로 인지해 문제를 해결을 못하고 있었는데
+
+"We recommend to activate the WSL integration in Docker Desktop settings." 를 보고
+
+Docker Desktop을 설치한 상태였지만, 당시 Docker 엔진이 실행되지 않은 상태였다는 것을 알았습니다.
+
+WSL에서 Docker를 이용하려고 할 때 Docker Desktop을 실행하고 `Start` 버튼을 눌러 Docker 엔진을 시작해줘야 한다는 것을 이해했습니다
+
+#### 확인 명령어
+
+```bash
+docker version
+```
+
+### 10. conflict.cast 재생 시 VIM 화면이 깨지는 문제
+
+#### 발생한 문제
+
+Part D에서 Git 3-way 병합 충돌을 VIM으로 해결하고 `asciinema`로 녹화했습니다.
+
+하지만 `conflict.cast`를 재생했을 때 VIM의 글자와 상태 표시줄이 깨져 정상적으로 확인하기 어려운 문제가 발생했습니다.
+
+#### 문제 확인 과정
+
+```bash
+asciinema play recordings/conflict.cast
+```
+
+처음 녹화한 파일의 터미널 크기는 약 211열 × 55행이었습니다.
+
+터미널 창의 크기를 변경하거나 Windows Terminal에서 다시 재생해도 같은 문제가 발생했습니다.
+
+#### 해결 방법
+
+처음 생성한 3-way 병합 커밋은 아직 GitHub에 Push하지 않은 상태였으므로, 기존 병합 작업을 다시 수행하기로 했습니다.
+
+먼저 다음 명령어를 사용하여 병합 이전 커밋인 `a220567`로 돌아갔습니다.
+
+```bash
+git reset --soft a220567
+```
+
+- `git reset`: 현재 브랜치가 가리키는 커밋 위치를 변경
+- `--soft`: 작업 파일과 스테이징 영역을 유지하면서 HEAD 위치만 변경
+- `a220567`: 처음 병합하기 이전의 part-M4 커밋
+
+이후 병합을 다시 시도하는 과정에서 `unmerged files` 오류가 발생하여 `git merge --abort`로 미완료 병합을 취소했습니다.
+
+작업 상태를 확인한 뒤, 녹화 화면 크기를 고정하고 VIM 설정을 불러오지 않는 방식으로 병합 작업을 다시 진행했습니다.
+
+```bash
+asciinema rec --stdin --cols 100 --rows 30 recordings/conflict.cast
+```
+
+```bash
+git merge part-D-conflict
+vim -Nu NONE merge_practice.txt
+```
+
+- `--cols 100`: 녹화 화면의 가로 크기를 100열로 지정
+- `--rows 30`: 녹화 화면의 세로 크기를 30행으로 지정
+- `vim -Nu NONE`: 사용자 VIM 설정을 불러오지 않고 실행
+
+VIM에서 충돌을 해결한 후 파일을 저장하고 병합 커밋을 다시 생성했습니다.
+
+#### 해결 결과
+
+새로운 녹화 파일을 재생했을 때 VIM 편집 화면이 정상적으로 표시되는 것을 확인했습니다.
+
+이후 최종 3-way 병합 및 충돌 해결 커밋인 `f059be6`을 생성하고 GitHub에 Push했습니다.
+
+정확한 화면 깨짐 원인은 확정하지 못했지만, 병합 이전 커밋으로 돌아간 후 녹화 환경을 변경하고 전체 과정을 다시 수행하여 문제를 해결했습니다.
+
+### 11. 3-way 병합 재시도 중 unmerged files 오류 발생
+
+#### 발생한 문제
+
+VIM 녹화 문제를 해결하기 위해 3-way 병합 작업을 다시 수행하던 중 Git 병합 오류가 발생했습니다.
+
+#### 실행한 명령어
+
+```bash
+git merge part-D-conflict
+```
+
+#### 오류 메시지
+
+```text
+error: Merging is not possible because you have unmerged files.
+fatal: Exiting because of an unresolved conflict.
+```
+
+#### 원인
+
+이전 병합 작업의 충돌 미해결 상태가 남아 있어 Git이 새로운 병합을 진행할 수 없었습니다.
+
+#### 해결 명령어
+
+```bash
+git merge --abort
+git status
+git log -1 --oneline
+```
+
+- `git merge --abort`: 진행 중인 병합을 취소
+- `git status`: 현재 브랜치와 작업 상태 확인
+- `git log -1 --oneline`: 현재 커밋 확인
+
+#### 해결 결과
+
+`git merge --abort`를 사용하여 진행 중이던 병합을 취소했습니다.
+
+이후 `git status`에서 작업 상태가 깨끗한 것을 확인하고, `git log -1 --oneline`으로 병합 이전 커밋인 `a220567`로 돌아온 것을 확인했습니다.
+
+그다음 3-way 병합을 다시 수행하고 VIM으로 충돌을 해결하여 최종 병합 커밋 `f059be6`을 생성했습니다.
+
+
+
+
