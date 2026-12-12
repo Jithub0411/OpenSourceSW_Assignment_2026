@@ -1274,8 +1274,6 @@ git push origin --delete part-m2
 - `git push -u origin part-M2`: 변경한 브랜치를 GitHub에 Push하고 원격 추적 브랜치를 설정
 - `git push origin --delete part-m2`: GitHub에 남아 있는 기존 part-m2 원격 브랜치를 삭제
 
-이후 원격 브랜치 정보를 갱신하고 목록을 확인하는 방법도 알아보았습니다.
-
 #### 확인 결과
 
 브랜치의 대소문자 변경과 원격 브랜치 삭제는 별도의 작업이라는 것을 이해했습니다.
